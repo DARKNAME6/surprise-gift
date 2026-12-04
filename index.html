@@ -4,15 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VOLTIX</title>
-    <!-- أيقونة التاب من اللوجو (لو رفعت الصورة بنفس الاسم عشان-الايمبد.png بجانب index.html) -->
     <link rel="icon" type="image/png" href="عشان-الايمبد.png">
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
         :root {
             --volt-cyan: #00f5d4;
-            --volt-teal: #0ea5e9;
+            --volt-danger: #ff2a55;
             --volt-dark: #070d14;
-            --volt-panel: rgba(9, 18, 28, 0.82);
+            --volt-panel: rgba(9, 18, 28, 0.84);
         }
         body {
             margin: 0;
@@ -29,28 +28,28 @@
             background: var(--volt-panel);
             border: 1px solid rgba(0, 245, 212, 0.35);
             box-shadow: 0 0 20px rgba(0, 245, 212, 0.14);
-            padding: 15px;
+            padding: 14px;
             border-radius: 14px;
             backdrop-filter: blur(8px);
             z-index: 10;
-            width: 270px;
+            width: 265px;
         }
         .brand {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 12px;
-            padding-bottom: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
             border-bottom: 1px solid rgba(0, 245, 212, 0.2);
         }
         .brand img {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             object-fit: contain;
             filter: drop-shadow(0 0 8px rgba(0, 245, 212, 0.75));
         }
         .brand-title {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 900;
             letter-spacing: 2px;
             color: var(--volt-cyan);
@@ -58,19 +57,18 @@
         }
         input, button {
             width: 100%;
-            padding: 8px;
-            margin-top: 7px;
+            padding: 7px;
+            margin-top: 6px;
             border-radius: 7px;
             border: 1px solid rgba(0, 245, 212, 0.25);
             background: rgba(15, 30, 46, 0.9);
             color: #fff;
             box-sizing: border-box;
-            font-size: 14px;
+            font-size: 13px;
             outline: none;
         }
         input:focus {
             border-color: var(--volt-cyan);
-            box-shadow: 0 0 8px rgba(0, 245, 212, 0.3);
         }
         button {
             background: linear-gradient(135deg, #00f5d4, #06b6d4);
@@ -78,21 +76,16 @@
             font-weight: 800;
             border: none;
             cursor: pointer;
-            transition: transform 0.12s ease, box-shadow 0.2s ease;
-        }
-        button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 0 14px rgba(0, 245, 212, 0.55);
         }
         .id-box {
             background: rgba(0, 245, 212, 0.08);
             border: 1px dashed rgba(0, 245, 212, 0.45);
-            padding: 7px;
+            padding: 6px;
             border-radius: 6px;
             font-family: monospace;
-            font-size: 12px;
+            font-size: 11px;
             word-break: break-all;
-            margin-top: 6px;
+            margin-top: 5px;
             cursor: pointer;
             color: var(--volt-cyan);
         }
@@ -101,6 +94,28 @@
             color: #8ab4c4;
             margin-top: 8px;
             line-height: 1.5;
+        }
+        .danger-note {
+            color: #ff758f;
+            font-weight: bold;
+        }
+        #killfeed {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 320px;
+        }
+        .kill-toast {
+            background: rgba(20, 10, 18, 0.88);
+            border-right: 4px solid var(--volt-danger);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            box-shadow: 0 0 12px rgba(255, 42, 85, 0.25);
         }
         #chat-box {
             position: absolute;
@@ -126,19 +141,21 @@
         <div><strong>1. اسمك في الساحة:</strong></div>
         <input type="text" id="username" placeholder="اكتب اسمك..." value="VoltPlayer">
 
-        <div style="margin-top: 12px;"><strong>2. كود غرفتك (ابعته لصحابك):</strong></div>
+        <div style="margin-top: 10px;"><strong>2. كود غرفتك:</strong></div>
         <div class="id-box" id="my-id" title="اضغط للنسخ">جاري توليد الكود...</div>
 
-        <div style="margin-top: 12px;"><strong>3. ادخل غرفة صاحبك:</strong></div>
+        <div style="margin-top: 10px;"><strong>3. ادخل غرفة صاحبك:</strong></div>
         <input type="text" id="friend-id" placeholder="الزق كود صاحبك هنا...">
         <button onclick="connectToFriend()">⚡ دخول الغرفة</button>
-        <div id="status" style="font-size: 12px; color: #00f5d4; margin-top: 7px;">الحالة: جاهز</div>
+        <div id="status" style="font-size: 12px; color: #00f5d4; margin-top: 6px;">الحالة: جاهز</div>
 
         <div class="hint">
-            الحركة: <strong>WASD</strong> أو <strong>الأسهم</strong><br>
-            اندفاع كهربائي (Dash): <strong>Space</strong>
+            الحركة: <strong>WASD</strong> أو <strong>الأسهم</strong> | اندفاع: <strong>Space</strong><br>
+            <span class="danger-note">⚠ الحواف الحمراء مميتة! زق صحابك جواها.</span>
         </div>
     </div>
+
+    <div id="killfeed"></div>
 
     <div id="chat-box">
         <input type="text" id="chat-input" placeholder="اكتب رسالة فوق شخصيتك..." maxlength="30">
@@ -150,23 +167,53 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
 
-        window.addEventListener('resize', () => {
+        function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-        });
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // حساب حدود الساحة الآمنة والحواف الخطرة
+        function getArena() {
+            const marginX = Math.max(90, canvas.width * 0.14);
+            const marginY = Math.max(80, canvas.height * 0.14);
+            return {
+                left: marginX,
+                right: canvas.width - marginX,
+                top: marginY,
+                bottom: canvas.height - marginY
+            };
+        }
 
         const colors = ['#00f5d4', '#38bdf8', '#a855f7', '#facc15', '#fb7185', '#34d399'];
         const myColor = colors[Math.floor(Math.random() * colors.length)];
         let myId = '';
 
+        function getSafeSpawn() {
+            const a = getArena();
+            return {
+                x: (a.left + a.right) / 2 + (Math.random() * 120 - 60),
+                y: (a.top + a.bottom) / 2 + (Math.random() * 120 - 60)
+            };
+        }
+
+        const spawn = getSafeSpawn();
         const me = {
-            x: Math.random() * (canvas.width - 140) + 70,
-            y: Math.random() * (canvas.height - 140) + 70,
+            x: spawn.x,
+            y: spawn.y,
+            vx: 0,
+            vy: 0,
+            radius: 20,
             color: myColor,
             name: 'VoltPlayer',
+            score: 0,
+            alive: true,
+            respawnTimer: 0,
+            lastHitById: null,
+            lastHitByName: '',
+            lastHitTime: 0,
             msg: '',
             msgTimer: 0,
             dashing: 0
@@ -200,6 +247,15 @@
             setupConnection(conn);
         }
 
+        function addKillFeed(text) {
+            const feed = document.getElementById('killfeed');
+            const item = document.createElement('div');
+            item.className = 'kill-toast';
+            item.innerHTML = text;
+            feed.prepend(item);
+            setTimeout(() => item.remove(), 3500);
+        }
+
         function setupConnection(conn) {
             conn.on('open', () => {
                 connections.push(conn);
@@ -210,6 +266,14 @@
             conn.on('data', (data) => {
                 if (data.type === 'state') {
                     players[data.id] = data.player;
+                    broadcastExcept(data, conn.peer);
+                } else if (data.type === 'ko') {
+                    // لو أنا اللي زقيت اللاعب ده، أزود نقطتي
+                    if (data.killerId === myId) {
+                        me.score += 1;
+                        sendMyState();
+                    }
+                    addKillFeed(data.message);
                     broadcastExcept(data, conn.peer);
                 }
             });
@@ -224,6 +288,13 @@
                 if (c.open && c.peer !== excludePeerId) {
                     c.send(data);
                 }
+            });
+        }
+
+        function broadcastKo(killerId, message) {
+            const payload = { type: 'ko', killerId, message };
+            connections.forEach(conn => {
+                if (conn.open) conn.send(payload);
             });
         }
 
@@ -253,30 +324,128 @@
         window.addEventListener('keydown', (e) => {
             const k = e.key.toLowerCase();
             keys[k] = true;
-            if (e.code === 'Space' && dashCooldown <= 0) {
+            if (e.code === 'Space' && dashCooldown <= 0 && me.alive) {
                 me.dashing = 10;
-                dashCooldown = 50;
+                dashCooldown = 45;
             }
         });
         window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
 
+        function handlePlayerCollisions() {
+            if (!me.alive) return;
+
+            for (const id in players) {
+                const other = players[id];
+                if (!other || !other.alive) continue;
+
+                const dx = me.x - other.x;
+                const dy = me.y - other.y;
+                const dist = Math.hypot(dx, dy);
+                const minDist = me.radius + other.radius;
+
+                if (dist > 0 && dist < minDist) {
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+
+                    // فصل الشخصيتين علشان ميتداخلوش
+                    const overlap = minDist - dist;
+                    me.x += nx * (overlap * 0.5);
+                    me.y += ny * (overlap * 0.5);
+
+                    // قوة الدفع (تزيد لو في Dash)
+                    const pushPower = me.dashing > 0 ? 15 : 8.5;
+                    me.vx = nx * pushPower;
+                    me.vy = ny * pushPower;
+
+                    // تسجيل إن اللاعب ده خبطني عشان لو وقعت في الحافة يتحسب له
+                    me.lastHitById = id;
+                    me.lastHitByName = other.name;
+                    me.lastHitTime = Date.now();
+                }
+            }
+        }
+
+        function checkDangerEdges() {
+            if (!me.alive) return;
+            const a = getArena();
+            const hitEdge =
+                me.x - me.radius <= a.left ||
+                me.x + me.radius >= a.right ||
+                me.y - me.radius <= a.top ||
+                me.y + me.radius >= a.bottom;
+
+            if (hitEdge) {
+                me.alive = false;
+                me.respawnTimer = 120; // حوالي ثانيتين ويرجع
+                me.vx = 0;
+                me.vy = 0;
+
+                const recentShover = (Date.now() - me.lastHitTime) < 2500 && me.lastHitById;
+                const msg = recentShover
+                    ? `⚡ <strong>${me.lastHitByName}</strong> أخرج <strong>${me.name}</strong> للحافة الخطرة!`
+                    : `💥 <strong>${me.name}</strong> لمس الحافة الخطرة!`;
+
+                addKillFeed(msg);
+                broadcastKo(recentShover ? me.lastHitById : null, msg);
+                me.lastHitById = null;
+                sendMyState();
+            }
+        }
+
         function update() {
             let moved = false;
-            const speed = me.dashing > 0 ? 13 : 5;
 
-            if (keys['arrowup'] || keys['w']) { me.y -= speed; moved = true; }
-            if (keys['arrowdown'] || keys['s']) { me.y += speed; moved = true; }
-            if (keys['arrowleft'] || keys['a']) { me.x -= speed; moved = true; }
-            if (keys['arrowright'] || keys['d']) { me.x += speed; moved = true; }
+            if (!me.alive) {
+                if (me.respawnTimer > 0) {
+                    me.respawnTimer--;
+                    if (me.respawnTimer === 0) {
+                        const s = getSafeSpawn();
+                        me.x = s.x;
+                        me.y = s.y;
+                        me.vx = 0;
+                        me.vy = 0;
+                        me.alive = true;
+                        sendMyState();
+                    }
+                }
+            } else {
+                const moveSpeed = me.dashing > 0 ? 11 : 4.8;
+                let ix = 0;
+                let iy = 0;
 
-            if (me.dashing > 0) {
-                me.dashing--;
-                moved = true;
+                if (keys['arrowup'] || keys['w']) iy -= 1;
+                if (keys['arrowdown'] || keys['s']) iy += 1;
+                if (keys['arrowleft'] || keys['a']) ix -= 1;
+                if (keys['arrowright'] || keys['d']) ix += 1;
+
+                if (ix !== 0 || iy !== 0) {
+                    const len = Math.hypot(ix, iy);
+                    me.x += (ix / len) * moveSpeed;
+                    me.y += (iy / len) * moveSpeed;
+                    moved = true;
+                }
+
+                // تطبيق سرعة الارتداد من الخبطات وتقليلها تدريجياً
+                if (Math.abs(me.vx) > 0.1 || Math.abs(me.vy) > 0.1) {
+                    me.x += me.vx;
+                    me.y += me.vy;
+                    me.vx *= 0.86;
+                    me.vy *= 0.86;
+                    moved = true;
+                } else {
+                    me.vx = 0;
+                    me.vy = 0;
+                }
+
+                if (me.dashing > 0) {
+                    me.dashing--;
+                    moved = true;
+                }
+                if (dashCooldown > 0) dashCooldown--;
+
+                handlePlayerCollisions();
+                checkDangerEdges();
             }
-            if (dashCooldown > 0) dashCooldown--;
-
-            me.x = Math.max(24, Math.min(canvas.width - 24, me.x));
-            me.y = Math.max(24, Math.min(canvas.height - 24, me.y));
 
             if (me.msgTimer > 0) {
                 me.msgTimer--;
@@ -289,16 +458,48 @@
             if (moved) sendMyState();
         }
 
+        function drawArena() {
+            const a = getArena();
+            const w = a.right - a.left;
+            const h = a.bottom - a.top;
+
+            // منطقة الخطر الخارجية
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 42, 85, 0.75)';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#ff2a55';
+            ctx.shadowBlur = 16;
+            ctx.strokeRect(a.left, a.top, w, h);
+
+            // تظليل خفيف جداً للحدود الخطرة
+            ctx.fillStyle = 'rgba(255, 42, 85, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, a.top);
+            ctx.fillRect(0, a.bottom, canvas.width, canvas.height - a.bottom);
+            ctx.fillRect(0, a.top, a.left, h);
+            ctx.fillRect(a.right, a.top, canvas.width - a.right, h);
+
+            // شبكة الساحة الآمنة
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(0, 245, 212, 0.07)';
+            ctx.lineWidth = 1;
+            for (let x = a.left; x <= a.right; x += 50) {
+                ctx.beginPath(); ctx.moveTo(x, a.top); ctx.lineTo(x, a.bottom); ctx.stroke();
+            }
+            for (let y = a.top; y <= a.bottom; y += 50) {
+                ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
         function drawPlayer(p) {
+            if (!p || !p.alive) return;
             ctx.save();
 
-            // توهج كهربائي حول الشخصية
             ctx.shadowColor = p.color;
-            ctx.shadowBlur = p.dashing > 0 ? 28 : 16;
+            ctx.shadowBlur = p.dashing > 0 ? 28 : 15;
 
-            // الجسم
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 20, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, p.radius || 20, 0, Math.PI * 2);
             ctx.fillStyle = p.color;
             ctx.fill();
             ctx.lineWidth = 2.5;
@@ -314,13 +515,13 @@
             ctx.arc(p.x + 6, p.y - 3, 3.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // الاسم
+            // الاسم وعدد النقاط (KO)
             ctx.fillStyle = '#e6fffa';
-            ctx.font = 'bold 14px sans-serif';
+            ctx.font = 'bold 13px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(p.name, p.x, p.y + 38);
+            ctx.fillText(`${p.name} ⚡${p.score || 0}`, p.x, p.y + 37);
 
-            // رسالة الشات فوق الرأس
+            // رسالة الشات
             if (p.msg) {
                 ctx.fillStyle = 'rgba(0, 245, 212, 0.95)';
                 ctx.fillRect(p.x - 65, p.y - 56, 130, 24);
@@ -333,25 +534,25 @@
         }
 
         function gameLoop() {
-            ctx.fillStyle = 'rgba(7, 13, 20, 0.35)';
+            ctx.fillStyle = 'rgba(7, 13, 20, 0.45)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // شبكة ساحة VOLTIX
-            ctx.strokeStyle = 'rgba(0, 245, 212, 0.06)';
-            ctx.lineWidth = 1;
-            for (let x = 0; x < canvas.width; x += 50) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += 50) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-            }
-
+            drawArena();
             update();
 
-            for (let id in players) {
+            for (const id in players) {
                 drawPlayer(players[id]);
             }
             drawPlayer(me);
+
+            if (!me.alive) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 42, 85, 0.9)';
+                ctx.font = 'bold 26px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚡ تم إقصاؤك! جاري العودة للساحة...', canvas.width / 2, canvas.height / 2);
+                ctx.restore();
+            }
 
             requestAnimationFrame(gameLoop);
         }
